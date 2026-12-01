@@ -418,6 +418,17 @@ body.bkwait #nav button[data-tab="booking"] .badge{transform:scale(1)}
 .bk-ok.arm{background:var(--green);color:#04210A;font-size:12px}
 .bk-in input[type=date]{color-scheme:dark}
 
+.h-add{margin-top:12px}
+.h-add>.sbtn{width:100%;border:1px dashed var(--line2);background:var(--s1);color:var(--accent)}
+.h-add.open>.sbtn{display:none}
+.h-form{display:grid;grid-template-rows:0fr;transition:grid-template-rows .45s var(--ease)}
+.h-add.open .h-form{grid-template-rows:1fr}
+.h-form>div{overflow:hidden}
+.h-fin{padding:4px 16px 16px;border-radius:var(--rL);background:var(--s1);border:1px solid var(--line)}
+.h-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.h-grid .bk-in .inp{padding:0 12px}
+.h-grid input[type=date],.h-grid input[type=time]{color-scheme:dark;font-size:15px}
+
 /* ===== SETTINGS ===== */
 .sec{margin-top:22px}
 .sec h3{margin:0 8px 10px;font-size:12px;font-weight:800;letter-spacing:.14em;color:var(--muted);text-transform:uppercase;display:flex;align-items:center;gap:8px}
@@ -570,6 +581,19 @@ body.bkwait #nav button[data-tab="booking"] .badge{transform:scale(1)}
       <div><span>Total</span><b id="hTotal">0,00 €</b></div>
       <div><span>Kilomètres</span><b id="hKm">0,0</b></div>
     </div>
+    <div class="h-add" id="hAdd">
+      <button class="sbtn" id="hAddBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span>Ajouter une course</span></button>
+      <div class="h-form"><div><div class="h-fin">
+        <div class="h-grid">
+          <label class="bk-in"><span>Date</span><div class="inp"><input id="mDate" type="date"></div></label>
+          <label class="bk-in"><span>Heure</span><div class="inp"><input id="mTime" type="time"></div></label>
+          <label class="bk-in"><span>Kilomètres</span><div class="inp"><input id="mKm" inputmode="decimal" placeholder="0,0"><span>km</span></div></label>
+          <label class="bk-in"><span>Prix</span><div class="inp"><input id="mPr" inputmode="decimal" placeholder="0,00"><span id="mCur">€</span></div></label>
+        </div>
+        <div class="bk-err" id="mErr"></div>
+        <div class="row-btns"><button class="sbtn" id="mCancel">Annuler</button><button class="sbtn acc" id="mSave">Enregistrer</button></div>
+      </div></div></div>
+    </div>
     <div id="hList"></div>
   </section>
 
@@ -625,7 +649,7 @@ body.bkwait #nav button[data-tab="booking"] .badge{transform:scale(1)}
 <script>
 (()=>{
 'use strict';
-const VERSION='1.6.0';
+const VERSION='1.7.0';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 
@@ -1097,6 +1121,26 @@ async function exportData(){
     buzz('success');setMsg('expD',history.length+' course(s) exportée(s)');
   }catch(e){if(!/cancel/i.test(String(e&&e.message)))setMsg('expD','Échec de l\'export')}
 }
+/* Course ajoutée à la main dans l'historique */
+function manualOpen(on){
+  const w=$('#hAdd');w.classList.toggle('open',on);buzz();
+  if(on){const d=new Date();$('#mDate').value=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());$('#mTime').value=pad(d.getHours())+':'+pad(d.getMinutes());$('#mKm').value='';$('#mPr').value='';$('#mErr').textContent='';$('#mCur').textContent=S.cur;setTimeout(()=>$('#mKm').focus(),350)}
+  else document.activeElement&&document.activeElement.blur();
+}
+$('#hAddBtn').addEventListener('click',()=>manualOpen(true));
+$('#mCancel').addEventListener('click',()=>manualOpen(false));
+$('#mSave').addEventListener('click',()=>{
+  const k=parseFloat(String($('#mKm').value).replace(',','.')),p=parseFloat(String($('#mPr').value).replace(',','.')),e=$('#mErr');
+  const t=new Date(($('#mDate').value||'')+'T'+($('#mTime').value||'12:00')).getTime();
+  if(!isFinite(t)){e.textContent='Indique la date.';shake($('#mSave'));buzz('heavy');return}
+  if(!(k>=0)||!isFinite(k)){e.textContent='Indique les kilomètres.';shake($('#mSave'));buzz('heavy');return}
+  if(!(p>0)){e.textContent='Indique le prix.';shake($('#mSave'));buzz('heavy');return}
+  const h=new Date(t).getHours(),tariff=(h>=22||h<6)?'t2':'t1';
+  history.push({id:Date.now(),start:t,end:t,manual:true,tariff,rates:{base:0,km:0,wait:0},minFare:0,cur:S.cur,waitOn:false,activeMs:0,distM:Math.round(k*1000),waitS:0,maxKmh:0,path:[],total:Math.round(p*100)/100});
+  history.sort((a,b)=>b.start-a.start);store.set('tx_history',history);
+  manualOpen(false);renderHistory();buzz('success');toast('Course ajoutée · '+moneyC(p));
+});
+
 function validRec(r){return r&&typeof r==='object'&&isFinite(r.start)&&isFinite(r.total)&&isFinite(r.distM)}
 $('#impF').addEventListener('change',async e=>{
   const f=e.target.files&&e.target.files[0];if(!f)return;

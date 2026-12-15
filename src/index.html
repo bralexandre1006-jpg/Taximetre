@@ -331,6 +331,26 @@ body.inride #nav button[data-tab="meter"] .badge{transform:scale(1);animation:bl
 .chips span b{color:var(--text);font-weight:800}
 .chips svg{width:15px;height:15px}
 
+/* ===== COMPTEUR ÉPURÉ (tout sur un écran) ===== */
+.pill .dot,.status i,.trace,.brk{display:none}
+.status{padding:0 14px}
+.road{height:58px}
+.road .lane{bottom:13px}.road .taxi{bottom:14px;width:84px;height:37px}
+.gcard{grid-template-columns:repeat(4,1fr);gap:8px;padding:8px;border-radius:var(--rL)}
+.gauge{align-self:stretch;padding:12px 6px 10px;border-radius:var(--rM);background:linear-gradient(160deg,rgba(255,196,0,.13),rgba(255,196,0,.03))}
+.gauge svg{display:none}
+.gauge .val{position:static;text-align:left;padding-left:4px}
+.gauge .val b{font-size:23px;line-height:1.15;color:var(--accent);order:2}
+.gauge .val{display:flex;flex-direction:column}
+.gauge .val span{order:1;font-size:11px;letter-spacing:0;font-weight:700;color:var(--muted)}
+.gauge .val b::after{content:"km/h";font-family:var(--ui);font-size:11px;font-weight:700;color:var(--muted);margin-left:2px}
+.gstats{display:contents}
+.gs{flex-direction:column;align-items:flex-start;gap:0;padding:12px 6px 10px 10px;border-radius:var(--rM);background:rgba(255,255,255,.035);min-width:0}
+.gs .ic{display:none}
+.gs small{font-size:11px}
+.gs b{font-size:20px;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.gs b em{font-size:11px;margin-left:2px}
+
 /* ===== GEAR / TOAST ===== */
 .gear{width:44px;height:44px;border-radius:15px;display:grid;place-items:center;background:var(--s2);border:1px solid var(--line);color:var(--muted);flex:none;transition:transform .25s var(--spring),color .3s,background .3s}
 .gear:active{transform:scale(.9);color:var(--accent)}
@@ -386,7 +406,8 @@ body.bkwait #nav button[data-tab="booking"] .badge{transform:scale(1)}
 .bk-sep{margin:28px 6px 4px;font-size:12px;font-weight:800;letter-spacing:.14em;color:var(--dim);text-transform:uppercase}
 
 .bk-sum{grid-template-columns:repeat(4,1fr);gap:8px}
-.bk-sum button{padding:13px 11px}
+.bk-sum button{padding:12px 8px 12px 10px}
+.bk-sum span{display:block;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bk-sum b{font-size:21px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bk-sum .d{background:linear-gradient(160deg,rgba(255,69,58,.13),rgba(255,69,58,.03));border-color:rgba(255,69,58,.22)}
 .bk-sum .d b{color:var(--red)}
@@ -649,7 +670,7 @@ body.bkwait #nav button[data-tab="booking"] .badge{transform:scale(1)}
 <script>
 (()=>{
 'use strict';
-const VERSION='1.7.0';
+const VERSION='1.8.0';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 
@@ -902,7 +923,7 @@ function paintMeter(){
 /* Gauge */
 const GMAX=130,GLEN=257.6;
 (function(){let h='';for(let i=0;i<=13;i++){const a=Math.PI-(i/13)*Math.PI,big=i%2===0,r1=big?60:64,r2=70;h+=`<line class="tk" x1="${(100+Math.cos(a)*r1).toFixed(1)}" y1="${(100-Math.sin(a)*r1).toFixed(1)}" x2="${(100+Math.cos(a)*r2).toFixed(1)}" y2="${(100-Math.sin(a)*r2).toFixed(1)}" stroke-width="${big?2.6:1.6}" stroke-linecap="round"/>`}$('#gTicks').innerHTML=h;
-  const v=document.createElement('div');v.className='val';v.innerHTML='<b id="gVal">0</b><span>KM/H</span>';$('#gauge').appendChild(v)})();
+  const v=document.createElement('div');v.className='val';v.innerHTML='<b id="gVal">0</b><span>Vitesse</span>';$('#gauge').appendChild(v)})();
 let gLast=-1;
 function setGauge(sp){if(sp===gLast)return;gLast=sp;const p=Math.min(sp,GMAX)/GMAX;$('#gPrg').style.strokeDashoffset=GLEN*(1-p);const a=Math.PI*(1-p),d=$('#gDot');d.setAttribute('cx',(100+Math.cos(a)*82).toFixed(1));d.setAttribute('cy',(100-Math.sin(a)*82).toFixed(1));$('#gVal').textContent=sp}
 
@@ -1320,7 +1341,7 @@ function bkRender(soft){
   let list='';
   if(!up.length&&!past.length)list=`<div class="empty-h"><div class="car"></div><b>Rien ici</b>${BK.filter==='all'?'Les nouvelles réservations du site arrivent ici automatiquement.':'Aucune course dans cette catégorie.'}</div>`;
   else{list=bkGroups(up,false,0);if(past.length)list+='<div class="bk-sep">Passées</div>'+bkGroups(past,true,up.length)}
-  el.innerHTML=`<div class="bk-sum"><button class="w" data-f="En attente"><span>À traiter</span><b>${w}</b></button><button class="o" data-f="all"><span>Confirmées</span><b>${ok}</b></button><button data-f="all"><span>Aujourd'hui</span><b>${td}</b></button><button class="d" data-v="debts"><span>Dettes</span><b>${bkEur0(bkDueAll())}</b></button></div>
+  el.innerHTML=`<div class="bk-sum"><button class="w" data-f="En attente"><span>À traiter</span><b>${w}</b></button><button class="o" data-f="all"><span>Confirmées</span><b>${ok}</b></button><button data-f="all"><span>Aujourd'hui</span><b>${td}</b></button><button class="d" data-v="debts"><span>Dettes</span><b style="font-size:${bkEur0(bkDueAll()).length>6?15:bkEur0(bkDueAll()).length>4?18:21}px">${bkEur0(bkDueAll())}</b></button></div>
   <div class="s-seg bk-seg">${segs.map(([k,l])=>`<button data-f="${k}" class="${BK.filter===k?'on':''}">${l}</button>`).join('')}</div>
   <div id="bkList">${list}</div><button class="bk-out" id="bkOut">Se déconnecter · ${esc(BK.me.name)}</button>`;
   bkSwipe(el);

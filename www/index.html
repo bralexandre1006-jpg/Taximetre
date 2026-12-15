@@ -331,6 +331,33 @@ body.inride #nav button[data-tab="meter"] .badge{transform:scale(1);animation:bl
 .chips span b{color:var(--text);font-weight:800}
 .chips svg{width:15px;height:15px}
 
+/* ===== COMPTEUR : un seul grand encadré plein écran ===== */
+#meter{display:flex;flex-direction:column}
+#meter .seg-wrap{display:none}
+#meter .perm{margin:0 0 10px;flex:none}
+#meter .top{flex:none}
+.hero{flex:1;min-height:0;display:flex;flex-direction:column;padding:20px 18px 18px}
+.hero-top{flex:none}
+.hero-mid{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;min-height:0}
+.hero-lbl{margin-top:0;text-align:center}
+.price{justify-content:center;margin-top:6px}
+.hero .road{flex:none;height:86px;margin-top:0;background:transparent;border:0;border-radius:0}
+.hero .road .edge{background:linear-gradient(90deg,transparent,rgba(255,255,255,.12),transparent)}
+.hero .road .flag{left:50%;top:auto;bottom:-2px;margin:0;transform:translateX(-50%);max-width:none;white-space:nowrap}
+.hero .road .taxi{right:auto;left:50%;margin-left:-55px;width:110px;height:49px;bottom:24px}
+.hero .road .lane{bottom:20px}
+.hero .gcard{margin-top:14px;padding:0;background:none;border:0;flex:none}
+.hero #actions{margin-top:14px;flex:none}
+.hero .btn{height:60px;border-radius:20px;font-size:16px}
+.hero .halo{animation:haloDrift 9s ease-in-out infinite alternate;opacity:.45}
+@keyframes haloDrift{0%{transform:translate(0,0) scale(1)}50%{transform:translate(-140px,180px) scale(1.25)}100%{transform:translate(-40px,360px) scale(.9)}}
+.hero .price{height:auto}
+.hero .price .roll{font-size:min(22vw,96px);text-shadow:0 0 40px rgba(255,196,0,.12)}
+.hero .cur{font-size:38px;padding-bottom:14px}
+.hero-lbl{animation:lblBreath 3.6s ease-in-out infinite}
+@keyframes lblBreath{50%{opacity:.55}}
+body.inride .hero-lbl{animation:none}
+
 /* ===== COMPTEUR ÉPURÉ (tout sur un écran) ===== */
 .pill .dot,.status i,.trace,.brk{display:none}
 .status{padding:0 14px}
@@ -526,6 +553,7 @@ body.bkwait #nav button[data-tab="booking"] .badge{transform:scale(1)}
       <button class="gear" data-go="settings" aria-label="Réglages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></button>
     </header>
 
+    <div class="perm" id="perm"><p>Active la localisation pour que le compteur mesure la distance.</p><button id="permBtn">Autoriser</button></div>
     <div class="hero reveal" id="hero" style="animation-delay:.06s">
       <div class="ring"></div><div class="fill"></div><div class="edge0"></div>
       <div class="halo"></div>
@@ -533,8 +561,10 @@ body.bkwait #nav button[data-tab="booking"] .badge{transform:scale(1)}
         <div class="status" id="status"><i></i><span id="statusTxt">LIBRE</span></div>
         <div class="rate" id="rate"></div>
       </div>
-      <div class="hero-lbl">À PAYER</div>
-      <div class="price"><div class="roll" id="roll"></div><div class="cur" id="curSym">€</div></div>
+      <div class="hero-mid">
+        <div class="hero-lbl">À PAYER</div>
+        <div class="price"><div class="roll" id="roll"></div><div class="cur" id="curSym">€</div></div>
+      </div>
       <div class="road">
         <div class="flag" id="flag">EN ATTENTE</div>
         <div class="sl" id="sl"></div>
@@ -547,6 +577,22 @@ body.bkwait #nav button[data-tab="booking"] .badge{transform:scale(1)}
         <div><span>Prise en charge</span><b id="sBase">0,00</b></div>
         <div><span>Distance</span><b id="sKm">0,00</b></div>
         <div class="w"><span>Attente</span><b id="sWait">0,00</b></div>
+      </div>
+    <div class="gcard">
+        <div class="gauge" id="gauge">
+          <svg viewBox="0 0 200 112">
+            <defs><linearGradient id="gg" x1="0" x2="1"><stop offset="0" stop-color="#FF9500"/><stop offset="1" stop-color="#FFE27A"/></linearGradient></defs>
+            <path class="trk" d="M18 100 A82 82 0 0 1 182 100" fill="none" stroke-width="12" stroke-linecap="round"/>
+            <path class="prg" id="gPrg" d="M18 100 A82 82 0 0 1 182 100" fill="none" stroke="url(#gg)" stroke-width="12" stroke-linecap="round" stroke-dasharray="257.6" stroke-dashoffset="257.6"/>
+            <g id="gTicks"></g>
+            <circle id="gDot" cx="18" cy="100" r="7.5" fill="#fff" stroke="#131316" stroke-width="3" style="transition:cx .8s cubic-bezier(.2,.8,.2,1),cy .8s cubic-bezier(.2,.8,.2,1)"/>
+          </svg>
+        </div>
+        <div class="gstats">
+          <div class="gs"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></div><div><small>Distance</small><b><span id="vDist">0,00</span><em>km</em></b></div></div>
+          <div class="gs"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg></div><div><small>Durée</small><b id="vTime">00:00</b></div></div>
+          <div class="gs w"><div class="ic"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1.2"/><rect x="14" y="5" width="4" height="14" rx="1.2"/></svg></div><div><small>Attente</small><b id="vWait">00:00</b></div></div>
+        </div>
       </div>
       <div id="actions">
         <button class="btn primary" id="bStart"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.4-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z"/></svg><span>DÉMARRER</span></button>
@@ -564,24 +610,6 @@ body.bkwait #nav button[data-tab="booking"] .badge{transform:scale(1)}
       </div>
     </div></div>
 
-    <div class="perm" id="perm"><p>Active la localisation pour que le compteur mesure la distance.</p><button id="permBtn">Autoriser</button></div>
-
-    <div class="gcard reveal" style="animation-delay:.18s">
-      <div class="gauge" id="gauge">
-        <svg viewBox="0 0 200 112">
-          <defs><linearGradient id="gg" x1="0" x2="1"><stop offset="0" stop-color="#FF9500"/><stop offset="1" stop-color="#FFE27A"/></linearGradient></defs>
-          <path class="trk" d="M18 100 A82 82 0 0 1 182 100" fill="none" stroke-width="12" stroke-linecap="round"/>
-          <path class="prg" id="gPrg" d="M18 100 A82 82 0 0 1 182 100" fill="none" stroke="url(#gg)" stroke-width="12" stroke-linecap="round" stroke-dasharray="257.6" stroke-dashoffset="257.6"/>
-          <g id="gTicks"></g>
-          <circle id="gDot" cx="18" cy="100" r="7.5" fill="#fff" stroke="#131316" stroke-width="3" style="transition:cx .8s cubic-bezier(.2,.8,.2,1),cy .8s cubic-bezier(.2,.8,.2,1)"/>
-        </svg>
-      </div>
-      <div class="gstats">
-        <div class="gs"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></div><div><small>Distance</small><b><span id="vDist">0,00</span><em>km</em></b></div></div>
-        <div class="gs"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg></div><div><small>Durée</small><b id="vTime">00:00</b></div></div>
-        <div class="gs w"><div class="ic"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1.2"/><rect x="14" y="5" width="4" height="14" rx="1.2"/></svg></div><div><small>Attente</small><b id="vWait">00:00</b></div></div>
-      </div>
-    </div>
 
     <div class="trace reveal" style="animation-delay:.24s">
       <div class="grid-bg"></div>

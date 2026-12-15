@@ -362,8 +362,10 @@ body.inride #nav button[data-tab="meter"] .badge{transform:scale(1);animation:bl
 .hero .btn{height:60px;border-radius:20px;font-size:16px}
 .hero .halo{animation:haloDrift 9s ease-in-out infinite alternate;opacity:.45}
 @keyframes haloDrift{0%{transform:translate(0,0) scale(1)}50%{transform:translate(-140px,180px) scale(1.25)}100%{transform:translate(-40px,360px) scale(.9)}}
+#meter .hero .halo{display:none}
+#meter .status:not(.run):not(.pause):not(.wait){visibility:hidden}
 .hero .price{height:auto}
-.hero .price .roll{font-size:min(20vw,84px);text-shadow:0 0 40px rgba(255,196,0,.12)}
+.hero .price .roll{font-size:min(20vw,84px)}
 .hero .cur{font-size:38px;padding-bottom:14px}
 .hero-lbl{animation:lblBreath 3.6s ease-in-out infinite}
 @keyframes lblBreath{50%{opacity:.55}}
@@ -782,7 +784,7 @@ body.bkwait #nav button[data-tab="booking"] .badge{transform:scale(1)}
 <script>
 (()=>{
 'use strict';
-const VERSION='1.8.2';
+const VERSION='1.8.3';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 

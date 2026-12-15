@@ -368,6 +368,18 @@ body.inride .hero-lbl{animation:none}
 #meter .brk div{background:rgba(255,255,255,.035);border-radius:var(--rM)}
 #meter .brk b{font-size:18px}
 
+/* chiffres sans encadrés : colonnes séparées par un filet */
+#meter .hero-lbl{display:none}
+#meter .brk,#meter .gcard{gap:0;padding:12px 0;border-top:1px solid rgba(255,255,255,.07)}
+#meter .gcard{margin-top:0;border-radius:0}
+#meter .brk{border-radius:0}
+#meter .brk{margin-top:10px}
+#meter .brk div,#meter .gs,#meter .gauge{background:none;border-radius:0;padding:0 4px 0 12px;border-left:1px solid rgba(255,255,255,.07)}
+#meter .brk div:first-child,#meter .gauge{border-left:0;padding-left:4px}
+#meter .brk span,#meter .gs small,#meter .gauge .val span{font-size:11px;font-weight:700;color:var(--dim);letter-spacing:.02em}
+#meter .brk b{font-size:17px;margin-top:2px}
+#meter .gs b,#meter .gauge .val b{font-size:19px}
+
 /* ===== COMPTEUR ÉPURÉ (tout sur un écran) ===== */
 .pill .dot,.status i,.trace{display:none}
 .status{padding:0 14px}

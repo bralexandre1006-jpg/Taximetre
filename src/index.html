@@ -55,22 +55,27 @@ svg{display:block}
 #splash.out{opacity:0;transform:scale(1.05);pointer-events:none}
 .sp-road{position:absolute;left:0;right:0;top:50%;height:160px;transform:translateY(-62%);pointer-events:none}
 .sp-road i{position:absolute;height:3px;border-radius:3px;background:linear-gradient(90deg,transparent,rgba(255,196,0,.6),transparent);opacity:0;animation:streak .9s var(--ease) forwards}
-@keyframes streak{0%{transform:translateX(110vw);opacity:0}25%{opacity:1}100%{transform:translateX(-120vw);opacity:0}}
-.sp-logo{position:relative;width:min(62vw,280px);aspect-ratio:689/567;animation:logoIn 2.4s cubic-bezier(.2,.8,.2,1) both}
-@keyframes logoIn{0%{transform:scale(.88);filter:blur(6px)}25%{filter:blur(0)}80%{transform:scale(1)}100%{transform:scale(1.03)}}
+@keyframes streak{0%{transform:translateX(-120vw);opacity:0}25%{opacity:1}100%{transform:translateX(110vw);opacity:0}}
+.sp-logo{position:relative;width:min(62vw,280px);aspect-ratio:689/567;animation:logoIn 1s 2.1s cubic-bezier(.2,.8,.2,1) both}
+@keyframes logoIn{0%{transform:scale(1)}40%{transform:scale(1.05)}100%{transform:scale(1.02)}}
 .sp-title,.sp-sub{display:none}
 .lay{position:absolute;inset:0;background:var(--grad);-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat}
-.lay.base{--m:url(LAYER_BASE);--a:0deg;-webkit-mask:var(--m) center/contain no-repeat,conic-gradient(from 215deg at 50.8% 61.6%,#000 var(--a),transparent calc(var(--a) + 1deg));-webkit-mask-composite:source-in;mask:var(--m) center/contain no-repeat,conic-gradient(from 215deg at 50.8% 61.6%,#000 var(--a),transparent calc(var(--a) + 1deg));mask-composite:intersect;animation:arcDraw 1.05s .2s cubic-bezier(.55,.05,.25,1) forwards}
+.lay.base{--m:url(LAYER_BASE);--a:0deg;-webkit-mask:var(--m) center/contain no-repeat,conic-gradient(from 215deg at 50.8% 61.6%,#000 var(--a),transparent calc(var(--a) + 1deg));-webkit-mask-composite:source-in;mask:var(--m) center/contain no-repeat,conic-gradient(from 215deg at 50.8% 61.6%,#000 var(--a),transparent calc(var(--a) + 1deg));mask-composite:intersect;animation:arcDraw .9s 1.2s cubic-bezier(.55,.05,.25,1) forwards}
 @property --a{syntax:'<angle>';inherits:false;initial-value:0deg}
 @keyframes arcDraw{to{--a:291deg}}
-.lay.car{--m:url(LAYER_CAR);opacity:0;transform:translateY(38%) scale(.35);animation:drive 1s .55s cubic-bezier(.16,.84,.3,1) forwards;transform-origin:50% 80%}
-.lay.needle{--m:url(LAYER_NEEDLE);opacity:0;transform-origin:50.15% 93.83%;transform:scale(0);animation:needle .6s 1.3s var(--spring) forwards}
-.lay.shine{--m:url(LOGO_FULL);background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.95) 50%,transparent 65%);background-size:300% 100%;background-position:120% 0;opacity:0;animation:shine .8s 1.6s ease-in-out forwards}
+.lay.car{--m:url(LAYER_CAR);transform:translateX(-150vw);animation:drift 1.15s .15s linear forwards;transform-origin:50% 66%;will-change:transform}
+.lay.needle{--m:url(LAYER_NEEDLE);opacity:0;transform-origin:50.15% 93.83%;transform:scale(0);animation:needle .6s 1.95s var(--spring) forwards}
+.lay.shine{--m:url(LOGO_FULL);background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.95) 50%,transparent 65%);background-size:300% 100%;background-position:120% 0;opacity:0;animation:shine .8s 2.2s ease-in-out forwards}
 @keyframes baseIn{to{clip-path:inset(0 0 0 0)}}
-@keyframes drive{0%{opacity:0;transform:translateY(38%) scale(.35)}30%{opacity:1}70%{transform:translateY(-2%) scale(1.04)}86%{transform:translateY(1%) scale(.99)}100%{opacity:1;transform:none}}
+@keyframes drift{0%{transform:translateX(-150vw) skewX(-14deg);animation-timing-function:cubic-bezier(.2,.6,.4,1)}40%{transform:translateX(-14%) rotate(-16deg) skewX(-4deg);animation-timing-function:cubic-bezier(.3,0,.3,1)}66%{transform:translateX(5%) rotate(9deg)}82%{transform:translateX(-1.5%) rotate(-3.5deg)}92%{transform:translateX(.5%) rotate(1deg)}100%{transform:none}}
+.sp-skid{position:absolute;height:4px;border-radius:4px;left:-60vw;right:50%;bottom:7.5%;background:linear-gradient(90deg,transparent,rgba(255,196,0,.08) 40%,rgba(255,196,0,.35));transform-origin:right;transform:scaleX(0);animation:skid .75s .55s cubic-bezier(.2,.7,.3,1) forwards,skidOut .8s 1.7s forwards}
+.sp-skid.b{bottom:3%;right:38%;animation-delay:.6s,1.75s}
+@keyframes skid{to{transform:scaleX(1)}}@keyframes skidOut{to{opacity:0}}
+.sp-smoke{position:absolute;width:26%;aspect-ratio:1;border-radius:50%;background:radial-gradient(closest-side,rgba(225,225,235,.38),transparent 75%);opacity:0;pointer-events:none;animation:smoke 1.1s ease-out forwards}
+@keyframes smoke{0%{opacity:0;transform:translate(0,0) scale(.3)}20%{opacity:1}100%{opacity:0;transform:translate(var(--dx),-40%) scale(2.2)}}
 @keyframes needle{0%{opacity:0;transform:scale(0)}40%{opacity:1}100%{opacity:1;transform:scale(1)}}
 @keyframes shine{0%{opacity:1;background-position:120% 0}100%{opacity:1;background-position:-20% 0}}
-.sp-glow{position:absolute;inset:-30%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,196,0,.28),transparent 70%);opacity:0;transform:scale(.6);animation:glow 1.2s 1.35s var(--ease) forwards;pointer-events:none}
+.sp-glow{position:absolute;inset:-30%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,196,0,.28),transparent 70%);opacity:0;transform:scale(.6);animation:glow 1.2s 1.25s var(--ease) forwards;pointer-events:none}
 @keyframes glow{0%{opacity:0;transform:scale(.6)}40%{opacity:1}100%{opacity:.45;transform:scale(1.1)}}
 .sp-title{margin-top:34px;display:flex;font-family:var(--num);font-size:36px;font-weight:800;letter-spacing:.12em;padding-left:.12em}
 .sp-title span{display:inline-block;opacity:0;transform:translateY(18px);animation:letter .6s var(--spring) forwards}
@@ -609,6 +614,7 @@ body.bkwait #nav button[data-tab="booking"] .badge{transform:scale(1)}
   <div class="sp-road" id="spRoad"></div>
   <div class="sp-logo">
     <div class="sp-glow"></div>
+    <div class="sp-skid"></div><div class="sp-skid b"></div>
     <div class="lay base"></div>
     <div class="lay car"></div>
     <div class="lay needle"></div>
@@ -1642,9 +1648,10 @@ function insetFallback(){
 /* Splash */
 function splash(){
   const road=$('#spRoad');
-  for(let i=0;i<14;i++){const e=document.createElement('i');e.style.top=(Math.random()*150)+'px';e.style.width=(60+Math.random()*180)+'px';e.style.animationDelay=(Math.random()*.9)+'s';e.style.animationDuration=(.45+Math.random()*.5)+'s';road.appendChild(e)}
+  for(let i=0;i<10;i++){const e=document.createElement('i');e.style.top=(Math.random()*150)+'px';e.style.width=(60+Math.random()*180)+'px';e.style.animationDelay=(Math.random()*.5)+'s';e.style.animationDuration=(.4+Math.random()*.4)+'s';road.appendChild(e)}
+  const logo=$('.sp-logo');for(let i=0;i<9;i++){const e=document.createElement('div');e.className='sp-smoke';e.style.left=(4+Math.random()*30)+'%';e.style.top=(58+Math.random()*18)+'%';e.style.setProperty('--dx',(-30-Math.random()*70)+'%');e.style.animationDelay=(.5+i*.07)+'s';logo.insertBefore(e,logo.firstChild)}
   let gone=false;const end=()=>{if(gone)return;gone=true;$('#splash').classList.add('out');document.body.classList.add('ready');setTimeout(()=>{$('#splash').remove();traceDirty=true;slOn=null},700)};
-  setTimeout(()=>buzz(),1250);setTimeout(()=>buzz('medium'),1650);setTimeout(end,2600);$('#splash').addEventListener('click',end);
+  setTimeout(()=>buzz(),700);setTimeout(()=>buzz('medium'),1250);setTimeout(()=>buzz(),2000);setTimeout(end,3100);$('#splash').addEventListener('click',end);
 }
 
 /* Boot */
